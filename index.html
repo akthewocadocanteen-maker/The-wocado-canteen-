@@ -17,14 +17,17 @@ header p{margin:4px 0;opacity:.95}
 label{font-weight:bold;font-size:14px;display:block;margin-bottom:4px;color:#7b1e1e}
 select,input[type="text"],input[type="tel"],input[type="date"],input[type="time"],input[type="number"],textarea{width:100%;padding:11px;border:2px solid #f2c4a0;border-radius:8px;font-size:15px;margin-bottom:10px;background:#fffdf8}
 .section-title{color:#7b1e1e;border-bottom:3px solid #f29b38;padding-bottom:8px;margin:28px 0 15px;font-size:22px}
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .item-card{background:white;border-radius:14px;box-shadow:0 3px 10px #0002;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;transition:transform .25s}
 .item-card:hover{transform:translateY(-5px) scale(1.04)}
+.emoji-badge{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#fff3d6,#ffd9e6);border:3px solid #f29b38;display:flex;align-items:center;justify-content:center;font-size:34px;animation:wobble 3s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .item-card img{width:60px;height:60px;object-fit:cover;background:#eee;border-radius:50%;border:3px solid #f29b38}
 .item-card h3{margin:6px 0 2px;font-size:12px;line-height:1.2}
 .badge{display:inline-block;font-size:9px;padding:1px 6px;border-radius:20px;font-weight:bold}
 .badge.veg{background:#e8f5e9;color:#2e7d32}
 .badge.nonveg{background:#ffebee;color:#c62828}
+.description{font-size:11px;color:#666;line-height:1.3;margin:2px 0 4px}
 .price{font-weight:bold;color:#16813c;font-size:13px;margin:4px 0}
 .qty-row{display:flex;align-items:center;gap:4px}
 .qty-row button{border:0;background:linear-gradient(135deg,#d4442e,#f29b38);color:white;width:24px;height:24px;font-size:14px;border-radius:50%;cursor:pointer}
@@ -165,21 +168,21 @@ footer p{margin:4px 0}
 <script>
 const items = [
   // SWEETS
-  {name:"Gulab Jamun", price:15, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Gulab_jamun_%28homemade_style%29.jpg/640px-Gulab_jamun_%28homemade_style%29.jpg"},
-  {name:"Rasgulla", price:15, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Rasgulla.JPG/640px-Rasgulla.JPG"},
-  {name:"Peda", price:12, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Mathura_Peda.jpg/640px-Mathura_Peda.jpg"},
-  {name:"Laddu", price:12, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Laddu.jpg/640px-Laddu.jpg"},
-  {name:"Kaju Katli", price:25, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Kaju_Katli.JPG/640px-Kaju_Katli.JPG"},
+  {name:"Gulab Jamun", price:15, group:"Sweets", type:"Veg"},
+  {name:"Rasgulla", price:15, group:"Sweets", type:"Veg"},
+  {name:"Peda", price:12, group:"Sweets", type:"Veg"},
+  {name:"Laddu", price:12, group:"Sweets", type:"Veg"},
+  {name:"Kaju Katli", price:25, group:"Sweets", type:"Veg"},
   {name:"Ras Kadam", price:35, group:"Sweets", type:"Veg"},
   {name:"Kaju Laddu", price:60, group:"Sweets", type:"Veg"},
   {name:"Kheer Mohan", price:20, group:"Sweets", type:"Veg"},
   {name:"Kaju Pateesa", price:70, group:"Sweets", type:"Veg"},
   {name:"Pateesa", price:35, group:"Sweets", type:"Veg"},
   {name:"Gond Ka Laddu", price:45, group:"Sweets", type:"Veg"},
-  {name:"Nariyal Ka Laddu", price:45, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Coconut_Ladoo.jpg/640px-Coconut_Ladoo.jpg"},
+  {name:"Nariyal Ka Laddu", price:45, group:"Sweets", type:"Veg"},
   {name:"Khoa Wali Mithai", price:25, group:"Sweets", type:"Veg"},
-  {name:"Besan Ka Laddu", price:20, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Besan_ladoo.jpg/640px-Besan_ladoo.jpg"},
-  {name:"Motichoor Ka Laddu", price:25, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Laddu.jpg/640px-Laddu.jpg"},
+  {name:"Besan Ka Laddu", price:20, group:"Sweets", type:"Veg"},
+  {name:"Motichoor Ka Laddu", price:25, group:"Sweets", type:"Veg"},
   {name:"Kaju Barfi", price:30, group:"Sweets", type:"Veg"},
   {name:"Simple Barfi", price:20, group:"Sweets", type:"Veg"},
   {name:"Horlicks Barfi", price:35, group:"Sweets", type:"Veg"},
@@ -193,14 +196,14 @@ const items = [
   {name:"Gud Wala Kala Kand", price:50, group:"Sweets", type:"Veg"},
   {name:"Chandrakala", price:30, group:"Sweets", type:"Veg"},
   {name:"Laung Lata", price:30, group:"Sweets", type:"Veg"},
-  {name:"खोवा गाजर का हलवा", price:65, group:"Sweets", type:"Veg", description:"100 Gram", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Gajar_ka_halwa.jpg/640px-Gajar_ka_halwa.jpg"},
+  {name:"Khoa Gajar Ka Halwa (100 Gram)", price:65, group:"Sweets", type:"Veg", description:"100 Gram - ₹65"},
 
   // SNACKS
-  {name:"Samosa", price:12, group:"Snacks", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Samosa-01.jpg/640px-Samosa-01.jpg"},
-  {name:"Kachori", price:15, group:"Snacks", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Kachori.jpg/640px-Kachori.jpg"},
+  {name:"Samosa", price:12, group:"Snacks", type:"Veg"},
+  {name:"Kachori", price:15, group:"Snacks", type:"Veg"},
   {name:"Nimki", price:10, group:"Snacks", type:"Veg"},
   {name:"Veg Cutlet (1 Piece)", price:35, group:"Snacks", type:"Veg"},
-  {name:"Paneer Pakoda (1 Piece)", price:45, group:"Snacks", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Paneer_Pakoda.JPG/640px-Paneer_Pakoda.JPG"},
+  {name:"Paneer Pakoda (1 Piece)", price:45, group:"Snacks", type:"Veg"},
   {name:"Potato Chips", price:10, group:"Snacks", type:"Veg"},
   {name:"Bangla Kachori", price:15, group:"Snacks", type:"Veg"},
   {name:"Bangla Nimki", price:10, group:"Snacks", type:"Veg"},
@@ -221,13 +224,13 @@ const items = [
   {name:"Mushroom Patties", price:45, group:"Pastries & Bakery", type:"Veg"},
 
   // DRY FRUITS
-  {name:"Kaju Fried (50 Gram)", price:50, group:"Dry Fruits", type:"Veg"},
-  {name:"Makhana Fried (50 Gram)", price:50, group:"Dry Fruits", type:"Veg"},
-  {name:"Pista (50 Gram)", price:60, group:"Dry Fruits", type:"Veg"},
+  {name:"Kaju Fried (5-10 Pieces)", price:40, group:"Dry Fruits", type:"Veg"},
+  {name:"Makhana Fried (5-10 Pieces)", price:40, group:"Dry Fruits", type:"Veg"},
+  {name:"Pista (5-10 Pieces)", price:60, group:"Dry Fruits", type:"Veg"},
 
   // BIRYANI
-  {name:"Desi Ghee Hyderabadi Veg Biryani", price:190, group:"Biryani", type:"Veg", description:"Paneer Biryani Rice, Paneer, Mushroom, Veggies, Raita + Onion", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Hyderabadi_Vegetable_Biryani.jpg/640px-Hyderabadi_Vegetable_Biryani.jpg"},
-  {name:"Desi Ghee Hyderabadi Chicken Biryani with Egg", price:210, group:"Biryani", type:"Non-Veg", description:"Dum Biryani Rice, 2 Chicken Pieces, 1 Egg, Raita + Onion", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Chicken_Biryani.jpg/640px-Chicken_Biryani.jpg"},
+  {name:"Desi Ghee Hyderabadi Veg Biryani", price:190, group:"Biryani", type:"Veg", description:"Paneer Biryani Rice, Paneer, Mushroom, Veggies, Raita + Onion"},
+  {name:"Desi Ghee Hyderabadi Chicken Biryani with Egg", price:210, group:"Biryani", type:"Non-Veg", description:"Dum Biryani Rice, 2 Chicken Pieces, 1 Egg, Raita + Onion"},
 
   // SANDWICHES
   {name:"Big Sandwich", price:30, group:"Sandwiches", type:"Veg"},
@@ -261,7 +264,7 @@ const items = [
 ];
 const groupOrder = ["Sweets","Snacks","Pastries & Bakery","Dry Fruits","Biryani","Sandwiches","Pizza & Rolls","Bulk Food","Thali"];
 const groupEmoji = {"Sweets":"🍬","Snacks":"🥟","Pastries & Bakery":"🧁","Dry Fruits":"🥜","Biryani":"🍛","Sandwiches":"🥪","Pizza & Rolls":"🍕","Bulk Food":"🍫","Thali":"🍽️"};
-const itemEmoji = {"Samosa":"🥟","Kachori":"🥟","Gulab Jamun":"🍡","Rasgulla":"🍡","Peda":"🍘","Laddu":"🟡","Kaju Katli":"🥮","Paneer Pakoda (1 Piece)":"🧆","Juice":"🧃","Water Bottle":"💧","Fruit":"🍎","Namkeen":"🥨","Potato Chips":"🥔","Biscuits (₹10)":"🍪","Chocolate (₹10)":"🍫","Dairy Milk (₹10)":"🍫"};
+const itemEmoji = {"Gulab Jamun": "🍩", "Rasgulla": "⚪", "Peda": "🍪", "Laddu": "🟠", "Kaju Katli": "💎", "Ras Kadam": "🍡", "Kaju Laddu": "🥜", "Kheer Mohan": "🍮", "Kaju Pateesa": "🍰", "Pateesa": "🍰", "Gond Ka Laddu": "🟤", "Nariyal Ka Laddu": "🥥", "Khoa Wali Mithai": "🍯", "Besan Ka Laddu": "🟡", "Motichoor Ka Laddu": "🟠", "Kaju Barfi": "🔷", "Simple Barfi": "🔶", "Horlicks Barfi": "🍫", "Lal Barfi": "🟥", "Cream Chop": "🍦", "Bada Cream Chop": "🍨", "Kala Jamun Cream Chop": "⚫", "Gud Wali Ras Madhuri": "🍯", "Cheeni Wali Ras Madhuri": "🍬", "Cheeni Wala Kala Kand": "🍬", "Gud Wala Kala Kand": "🍯", "Chandrakala": "🌙", "Laung Lata": "🥐", "Khoa Gajar Ka Halwa (100 Gram)": "🥕", "Samosa": "🥟", "Kachori": "🥙", "Nimki": "🍘", "Veg Cutlet (1 Piece)": "🍔", "Paneer Pakoda (1 Piece)": "🧆", "Potato Chips": "🥔", "Bangla Kachori": "🥙", "Bangla Nimki": "🍘", "Mathri (50 Gram)": "🍪", "Namkeen": "🥨", "Biscuits (₹10)": "🍪", "Fruit": "🍎", "Juice": "🧃", "Water Bottle": "💧", "Vanilla Pastry": "🍰", "Chocolate Pastry": "🧁", "Chocolate Lava Pastry": "🍫", "Packet Cake (₹10)": "🎂", "Aloo Patties": "🥧", "Paneer Patties": "🥧", "Mushroom Patties": "🍄", "Kaju Fried (5-10 Pieces)": "🥜", "Makhana Fried (5-10 Pieces)": "🌰", "Pista (5-10 Pieces)": "🟢", "Desi Ghee Hyderabadi Veg Biryani": "🍛", "Desi Ghee Hyderabadi Chicken Biryani with Egg": "🍗", "Big Sandwich": "🥪", "Small Sandwich": "🥪", "Paneer Sandwich": "🥪", "Mexican Style Pizza Slice": "🍕", "Italian Roll (1 Piece)": "🌯", "Packet Cake (₹5)": "🎂", "Packet Cake (₹20)": "🎂", "Toffee": "🍬", "Chocolate (₹10)": "🍫", "Lotto Choco Pie": "🍪", "Packet Biscuit (₹5)": "🍪", "Packet Biscuit (₹10)": "🍪", "Peanut Packet": "🥜", "Haldi Nam Bhujia": "🥨", "Perk": "🍫", "Five Star (₹5)": "🍫", "Five Star (₹10)": "🍫", "Dairy Milk (₹5)": "🍫", "Dairy Milk (₹10)": "🍫", "Veg Thali": "🍽️", "Chicken Thali": "🍗", "Mutton Thali": "🍖"};
 const quantities = {};
 
 function emojiFor(item) {
@@ -309,7 +312,10 @@ function renderMenu() {
     groupItems.forEach(item => {
       const card = document.createElement("div");
       card.className = "item-card";
-      card.appendChild(imageFor(item));
+      const em = document.createElement("div");
+      em.className = "emoji-badge";
+      em.textContent = emojiFor(item);
+      card.appendChild(em);
 
       const badge = document.createElement("span");
       badge.className = "badge " + (item.type === "Veg" ? "veg" : "nonveg");
@@ -318,9 +324,13 @@ function renderMenu() {
       const name = document.createElement("h3");
       name.textContent = item.name;
 
+      const desc = document.createElement("p");
+      desc.className = "description";
+      desc.textContent = item.description || "";
+
       const price = document.createElement("div");
       price.className = "price";
-      price.textContent = "₹" + item.price;
+      price.textContent = "₹" + item.price + (item.name.indexOf("Halwa") !== -1 ? " / 100 Gram" : "");
 
       const row = document.createElement("div");
       row.className = "qty-row";
@@ -351,7 +361,7 @@ function renderMenu() {
       };
 
       row.append(minus, qtyInput, plus);
-      card.append(badge, name, price, row);
+      card.append(badge, name, desc, price, row);
       grid.appendChild(card);
     });
     menu.appendChild(grid);
