@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wocado Canteen</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#fff5e1,#ffe0ec,#e0f7ff);background-size:400% 400%;animation:bgShift 15s ease infinite;color:#222;min-height:100vh;padding-bottom:90px}
+@keyframes bgShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+header{background:linear-gradient(90deg,#7b1e1e,#d4442e,#f29b38);color:white;text-align:center;padding:28px 12px}
+header h1{margin:0 0 8px;font-size:30px;animation:pop 1s ease-out}
+header p{margin:4px 0;opacity:.95}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.container{max-width:1100px;margin:auto;padding:15px}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;background:white;padding:18px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 14px #0001}
+@media(max-width:700px){.filters{grid-template-columns:1fr}}
+label{font-weight:bold;font-size:14px;display:block;margin-bottom:4px;color:#7b1e1e}
+select,input[type="text"],input[type="tel"],input[type="date"],input[type="time"],input[type="number"],textarea{width:100%;padding:11px;border:2px solid #f2c4a0;border-radius:8px;font-size:15px;margin-bottom:10px;background:#fffdf8}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#f29b38;box-shadow:0 0 0 3px #f29b3844}
+.section-title{color:#7b1e1e;border-bottom:3px solid #f29b38;padding-bottom:8px;margin:28px 0 15px;font-size:22px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.item-card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px #0002;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.item-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 10px 22px #0003}
+.item-card img{width:100%;height:160px;object-fit:cover;background:#eee}
+.item-info{padding:12px;flex:1;display:flex;flex-direction:column}
+.item-info h3{margin:0 0 6px;font-size:16px;line-height:1.3}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;margin-bottom:6px;font-weight:bold}
+.badge.veg{background:#e8f5e9;color:#2e7d32}
+.badge.nonveg{background:#ffebee;color:#c62828}
+.description{font-size:12px;color:#666;min-height:18px;margin-bottom:6px}
+.price{font-weight:bold;color:#16813c;font-size:18px;margin:6px 0 10px}
+.quantity-control{display:flex;align-items:center;gap:8px;margin-top:auto}
+.quantity-control button{border:0;background:linear-gradient(135deg,#d4442e,#f29b38);color:white;width:34px;height:34px;font-size:18px;border-radius:8px;cursor:pointer;flex-shrink:0;transition:transform .15s}
+.quantity-control button:active{transform:scale(.85)}
+.quantity-control input[type="number"]{width:60px;text-align:center;padding:6px 4px;border:2px solid #f2c4a0;border-radius:8px;font-size:15px;font-weight:bold;margin:0}
+.packing-note{background:linear-gradient(90deg,#fff2d9,#ffe3f0);border-left:5px solid #d28b19;padding:12px;border-radius:8px;margin:20px 0;font-weight:bold;animation:wiggle 3s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(0)}50%{transform:rotate(-.4deg)}}
+.snack-box-wrap{background:white;border-radius:16px;padding:18px;margin-bottom:20px;box-shadow:0 4px 14px #0001}
+.snack-box-wrap h2{color:#7b1e1e;margin-bottom:6px}
+.snack-box-wrap .sub{color:#666;font-size:14px;margin-bottom:12px}
+.snack-box{min-height:160px;border:4px dashed #f29b38;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#fff0f6);padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;transition:all .3s}
+.snack-box.has-items{border-style:solid;border-color:#d4442e}
+.snack-empty{width:100%;text-align:center;color:#999;font-style:italic;padding-top:30px;animation:float 2.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.box-item{background:white;border-radius:12px;padding:8px 10px;box-shadow:0 2px 6px #0002;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;color:#7b1e1e;animation:dropIn .5s cubic-bezier(.2,1.4,.4,1)}
+.box-item .emoji{font-size:22px}
+.box-item .qty{background:#16813c;color:white;border-radius:12px;padding:2px 8px;font-size:12px}
+@keyframes dropIn{0%{transform:translateY(-30px) scale(.5);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+.added-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#16813c;color:white;padding:10px 18px;border-radius:30px;font-weight:bold;box-shadow:0 4px 12px #0004;opacity:0;pointer-events:none;transition:opacity .3s;z-index:60}
+.added-toast.show{opacity:1}
+.cart-bar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(90deg,#7b1e1e,#d4442e);color:white;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 -4px 14px #0004;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,1.2,.4,1);z-index:50}
+.cart-bar.show{transform:translateY(0)}
+.cart-bar .info{font-weight:bold;font-size:16px}
+.cart-bar button{background:white;color:#7b1e1e;border:0;padding:10px 18px;border-radius:24px;font-weight:bold;cursor:pointer;font-size:15px;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #fff8}70%{box-shadow:0 0 0 12px #fff0}100%{box-shadow:0 0 0 0 #fff0}}
+.cart,.order-form{background:white;padding:18px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 14px #0001}
+.cart h2,.order-form h2{color:#7b1e1e;margin-bottom:12px}
+#cartItems p{margin:6px 0;font-size:15px}
+.total{font-size:22px;font-weight:bold;color:#16813c;margin-top:12px}
+.action-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+@media(max-width:500px){.action-buttons{grid-template-columns:1fr}}
+.action-buttons button{padding:14px;border:0;border-radius:10px;color:white;font-size:16px;font-weight:bold;cursor:pointer;transition:transform .15s}
+.action-buttons button:hover{transform:scale(1.03)}
+.whatsapp{background:linear-gradient(135deg,#25d366,#168c45)}
+.email{background:linear-gradient(135deg,#4facfe,#2465a8)}
+footer{text-align:center;padding:20px;background:linear-gradient(90deg,#7b1e1e,#d4442e);color:white;margin-top:30px}
+footer p{margin:4px 0}
+.clear-btn{background:#999;color:white;border:0;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px;margin-top:10px}
+.emoji-float{position:fixed;font-size:26px;pointer-events:none;animation:rise 1.5s ease-out forwards;z-index:99}
+@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍛 The Wocado Canteen 🍬</h1>
+  <p>Fresh Food • Quality • Happiness</p>
+  <p>Order Your Favourite Food</p>
+</header>
+
+<div class="container">
+  <div class="filters">
+    <div>
+      <label>Category</label>
+      <select id="category">
+        <option value="">All Categories</option>
+        <option>Sweets</option>
+        <option>Snacks</option>
+        <option>Pastries & Bakery</option>
+        <option>Dry Fruits</option>
+        <option>Biryani</option>
+        <option>Sandwiches</option>
+        <option>Pizza & Rolls</option>
+        <option>Bulk Food</option>
+        <option>Thali</option>
+      </select>
+    </div>
+    <div>
+      <label>Food Type</label>
+      <select id="foodType">
+        <option value="">All Food Types</option>
+        <option value="Veg">Veg</option>
+        <option value="Non-Veg">Non-Veg</option>
+      </select>
+    </div>
+    <div>
+      <label>Search</label>
+      <input type="text" id="search" placeholder="Search item...">
+    </div>
+  </div>
+
+  <div id="menu"></div>
+
+  <div class="packing-note">📦 Packing charges will apply.</div>
+
+  <div class="snack-box-wrap">
+    <h2>🎁 Snack Box (1 Bachche Ke Liye)</h2>
+    <p class="sub">Jo items aap add karenge woh yahan box mein dikhenge.</p>
+    <div class="snack-box" id="snackBox"></div>
+  </div>
+
+  <div class="cart">
+    <h2>🧾 Your Order Summary</h2>
+    <div id="cartItems">No items selected.</div>
+    <p class="total">Total: ₹<span id="total">0</span></p>
+    <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+  </div>
+
+  <div class="order-form">
+    <h2>📝 Customer Details</h2>
+    <label>School / Organisation Name *</label>
+    <input id="school" placeholder="Enter school or organisation name">
+
+    <label>Your Name *</label>
+    <input id="person" placeholder="Enter your name">
+
+    <label>Phone Number *</label>
+    <input id="phone" type="tel" placeholder="Enter phone number">
+
+    <label>Number of Snack Boxes (Quantity) *</label>
+    <input id="boxQty" type="number" min="1" value="1" placeholder="Kitne box chahiye">
+
+    <label>Delivery Date *</label>
+    <input id="date" type="date">
+
+    <label>Delivery Time *</label>
+    <input id="time" type="time">
+
+    <label>Delivery Address *</label>
+    <textarea id="address" rows="3" placeholder="Enter delivery address"></textarea>
+
+    <div class="action-buttons">
+      <button class="whatsapp" onclick="sendWhatsApp()">💬 Order on WhatsApp</button>
+      <button class="email" onclick="sendEmail()">✉️ Order through Email</button>
+    </div>
+  </div>
+</div>
+
+<div class="cart-bar" id="cartBar">
+  <div class="info" id="cartBarInfo">0 items</div>
+  <button onclick="document.getElementById('snackBox').scrollIntoView({behavior:'smooth'})">View Box ⬆</button>
+</div>
+<div class="added-toast" id="toast"></div>
+
+<footer>
+  <p><strong>The Wocado Canteen</strong></p>
+  <p>WhatsApp: +91 8541076876</p>
+  <p>Email: akthewocadocanteen@gmail.com</p>
+</footer>
+
+<script>
+const items = [
+  // SWEETS
+  {name:"Gulab Jamun", price:15, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Gulab_jamun_%28homemade_style%29.jpg/640px-Gulab_jamun_%28homemade_style%29.jpg"},
+  {name:"Rasgulla", price:15, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Rasgulla.JPG/640px-Rasgulla.JPG"},
+  {name:"Peda", price:12, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Mathura_Peda.jpg/640px-Mathura_Peda.jpg"},
+  {name:"Laddu", price:12, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Laddu.jpg/640px-Laddu.jpg"},
+  {name:"Kaju Katli", price:25, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Kaju_Katli.JPG/640px-Kaju_Katli.JPG"},
+  {name:"Ras Kadam", price:35, group:"Sweets", type:"Veg"},
+  {name:"Kaju Laddu", price:60, group:"Sweets", type:"Veg"},
+  {name:"Kheer Mohan", price:20, group:"Sweets", type:"Veg"},
+  {name:"Kaju Pateesa", price:70, group:"Sweets", type:"Veg"},
+  {name:"Pateesa", price:35, group:"Sweets", type:"Veg"},
+  {name:"Gond Ka Laddu", price:45, group:"Sweets", type:"Veg"},
+  {name:"Nariyal Ka Laddu", price:45, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Coconut_Ladoo.jpg/640px-Coconut_Ladoo.jpg"},
+  {name:"Khoa Wali Mithai", price:25, group:"Sweets", type:"Veg"},
+  {name:"Besan Ka Laddu", price:20, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Besan_ladoo.jpg/640px-Besan_ladoo.jpg"},
+  {name:"Motichoor Ka Laddu", price:25, group:"Sweets", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Laddu.jpg/640px-Laddu.jpg"},
+  {name:"Kaju Barfi", price:30, group:"Sweets", type:"Veg"},
+  {name:"Simple Barfi", price:20, group:"Sweets", type:"Veg"},
+  {name:"Horlicks Barfi", price:35, group:"Sweets", type:"Veg"},
+  {name:"Lal Barfi", price:30, group:"Sweets", type:"Veg"},
+  {name:"Cream Chop", price:40, group:"Sweets", type:"Veg"},
+  {name:"Bada Cream Chop", price:50, group:"Sweets", type:"Veg"},
+  {name:"Kala Jamun Cream Chop", price:25, group:"Sweets", type:"Veg"},
+  {name:"Gud Wali Ras Madhuri", price:60, group:"Sweets", type:"Veg"},
+  {name:"Cheeni Wali Ras Madhuri", price:55, group:"Sweets", type:"Veg"},
+  {name:"Cheeni Wala Kala Kand", price:45, group:"Sweets", type:"Veg"},
+  {name:"Gud Wala Kala Kand", price:50, group:"Sweets", type:"Veg"},
+  {name:"Chandrakala", price:30, group:"Sweets", type:"Veg"},
+  {name:"Laung Lata", price:30, group:"Sweets", type:"Veg"},
+  {name:"खोवा गाजर का हलवा", price:65, group:"Sweets", type:"Veg", description:"100 Gram", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Gajar_ka_halwa.jpg/640px-Gajar_ka_halwa.jpg"},
+
+  // SNACKS
+  {name:"Samosa", price:12, group:"Snacks", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Samosa-01.jpg/640px-Samosa-01.jpg"},
+  {name:"Kachori", price:15, group:"Snacks", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Kachori.jpg/640px-Kachori.jpg"},
+  {name:"Nimki", price:10, group:"Snacks", type:"Veg"},
+  {name:"Veg Cutlet (1 Piece)", price:35, group:"Snacks", type:"Veg"},
+  {name:"Paneer Pakoda (1 Piece)", price:45, group:"Snacks", type:"Veg", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Paneer_Pakoda.JPG/640px-Paneer_Pakoda.JPG"},
+  {name:"Potato Chips", price:10, group:"Snacks", type:"Veg"},
+  {name:"Bangla Kachori", price:15, group:"Snacks", type:"Veg"},
+  {name:"Bangla Nimki", price:10, group:"Snacks", type:"Veg"},
+  {name:"Mathri (50 Gram)", price:30, group:"Snacks", type:"Veg"},
+  {name:"Namkeen", price:10, group:"Snacks", type:"Veg"},
+  {name:"Biscuits (₹10)", price:10, group:"Snacks", type:"Veg"},
+  {name:"Fruit", price:15, group:"Snacks", type:"Veg"},
+  {name:"Juice", price:20, group:"Snacks", type:"Veg"},
+  {name:"Water Bottle", price:10, group:"Snacks", type:"Veg"},
+
+  // PASTRIES & BAKERY
+  {name:"Vanilla Pastry", price:60, group:"Pastries & Bakery", type:"Veg"},
+  {name:"Chocolate Pastry", price:60, group:"Pastries & Bakery", type:"Veg"},
+  {name:"Chocolate Lava Pastry", price:70, group:"Pastries & Bakery", type:"Veg"},
+  {name:"Packet Cake (₹10)", price:10, group:"Pastries & Bakery", type:"Veg"},
+  {name:"Aloo Patties", price:15, group:"Pastries & Bakery", type:"Veg"},
+  {name:"Paneer Patties", price:35, group:"Pastries & Bakery", type:"Veg"},
+  {name:"Mushroom Patties", price:45, group:"Pastries & Bakery", type:"Veg"},
+
+  // DRY FRUITS
+  {name:"Kaju Fried (50 Gram)", price:50, group:"Dry Fruits", type:"Veg"},
+  {name:"Makhana Fried (50 Gram)", price:50, group:"Dry Fruits", type:"Veg"},
+  {name:"Pista (50 Gram)", price:60, group:"Dry Fruits", type:"Veg"},
+
+  // BIRYANI
+  {name:"Desi Ghee Hyderabadi Veg Biryani", price:190, group:"Biryani", type:"Veg", description:"Paneer Biryani Rice, Paneer, Mushroom, Veggies, Raita + Onion", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Hyderabadi_Vegetable_Biryani.jpg/640px-Hyderabadi_Vegetable_Biryani.jpg"},
+  {name:"Desi Ghee Hyderabadi Chicken Biryani with Egg", price:210, group:"Biryani", type:"Non-Veg", description:"Dum Biryani Rice, 2 Chicken Pieces, 1 Egg, Raita + Onion", image:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Chicken_Biryani.jpg/640px-Chicken_Biryani.jpg"},
+
+  // SANDWICHES
+  {name:"Big Sandwich", price:30, group:"Sandwiches", type:"Veg"},
+  {name:"Small Sandwich", price:25, group:"Sandwiches", type:"Veg"},
+  {name:"Paneer Sandwich", price:50, group:"Sandwiches", type:"Veg"},
+
+  // PIZZA & ROLLS
+  {name:"Mexican Style Pizza Slice", price:70, group:"Pizza & Rolls", type:"Veg"},
+  {name:"Italian Roll (1 Piece)", price:70, group:"Pizza & Rolls", type:"Veg"},
+
+  // BULK FOOD
+  {name:"Packet Cake (₹5)", price:5, group:"Bulk Food", type:"Veg"},
+  {name:"Packet Cake (₹20)", price:20, group:"Bulk Food", type:"Veg"},
+  {name:"Toffee", price:2, group:"Bulk Food", type:"Veg"},
+  {name:"Chocolate (₹10)", price:10, group:"Bulk Food", type:"Veg"},
+  {name:"Lotto Choco Pie", price:10, group:"Bulk Food", type:"Veg"},
+  {name:"Packet Biscuit (₹5)", price:5, group:"Bulk Food", type:"Veg"},
+  {name:"Packet Biscuit (₹10)", price:10, group:"Bulk Food", type:"Veg"},
+  {name:"Peanut Packet", price:5, group:"Bulk Food", type:"Veg"},
+  {name:"Haldi Nam Bhujia", price:5, group:"Bulk Food", type:"Veg"},
+  {name:"Perk", price:5, group:"Bulk Food", type:"Veg"},
+  {name:"Five Star (₹5)", price:5, group:"Bulk Food", type:"Veg"},
+  {name:"Five Star (₹10)", price:10, group:"Bulk Food", type:"Veg"},
+  {name:"Dairy Milk (₹5)", price:5, group:"Bulk Food", type:"Veg"},
+  {name:"Dairy Milk (₹10)", price:10, group:"Bulk Food", type:"Veg"},
+
+  // THALI
+  {name:"Veg Thali", price:280, group:"Thali", type:"Veg", description:"2 Roti, India Gate Rice, Dal Tadka, Salad, Small Pickle, Mix Veg Sabzi, Paneer Sabzi, Ghee Gulab Jamun, 1 Spoon. Packed."},
+  {name:"Chicken Thali", price:350, group:"Thali", type:"Non-Veg", description:"2 Roti, India Gate Rice, 2 Chicken Pieces, Salad, Ghee Gulab Jamun, Small Pickle."},
+  {name:"Mutton Thali", price:450, group:"Thali", type:"Non-Veg", description:"2 Mutton Pieces, India Gate Rice, 2 Roti, Salad, Ghee Gulab Jamun, Pickle."}
+];
+
+const groupOrder = ["Sweets","Snacks","Pastries & Bakery","Dry Fruits","Biryani","Sandwiches","Pizza & Rolls","Bulk Food","Thali"];
+const groupEmoji = {"Sweets":"🍬","Snacks":"🥟","Pastries & Bakery":"🧁","Dry Fruits":"🥜","Biryani":"🍛","Sandwiches":"🥪","Pizza & Rolls":"🍕","Bulk Food":"🍫","Thali":"🍽️"};
+const quantities = {};
+
+function createImage(item) {
+  const img = document.createElement("img");
+  img.alt = item.name;
+  img.loading = "lazy";
+  if (item.image) {
+    img.src = item.image;
+  } else {
+    const colors = ["7b1e1e","16813c","2465a8","d28b19","5d4e37","d4442e"];
+    const color = colors[item.name.length % colors.length];
+    img.src = `https://placehold.co/400x300/${color}/ffffff?text=${encodeURIComponent(item.name.substring(0,18))}`;
+  }
+  img.onerror = function() {
+    this.onerror = null;
+    this.src = `https://placehold.co/400x300/e8e8e8/555555?text=${encodeURIComponent(item.name.substring(0,18))}`;
+  };
+  return img;
+}
+
+function renderMenu() {
+  const menu = document.getElementById("menu");
+  menu.innerHTML = "";
+  const catFilter = document.getElementById("category").value;
+  const typeFilter = document.getElementById("foodType").value;
+  const search = document.getElementById("search").value.trim().toLowerCase();
+
+  groupOrder.forEach(group => {
+    if (catFilter && group !== catFilter) return;
+    const groupItems = items
+      .map((item, index) => ({...item, index}))
+      .filter(item => {
+        if (item.group !== group) return false;
+        if (typeFilter && item.type !== typeFilter) return false;
+        if (search && !item.name.toLowerCase().includes(search)) return false;
+        return true;
+      });
+    if (!groupItems.length) return;
+
+    const heading = document.createElement("h2");
+    heading.className = "section-title";
+    heading.textContent = (groupEmoji[group]||"") + " " + group;
+    menu.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "menu-grid";
+
+    groupItems.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "item-card";
+      card.appendChild(createImage(item));
+
+      const info = document.createElement("div");
+      info.className = "item-info";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (item.type === "Veg" ? "veg" : "nonveg");
+      badge.textContent = item.type;
+
+      const name = document.createElement("h3");
+      name.textContent = item.name;
+
+      const desc = document.createElement("p");
+      desc.className = "description";
+      desc.textContent = item.description || "";
+
+      const price = document.createElement("div");
+      price.className = "price";
+      price.textContent = "₹" + item.price + (item.name === "खोवा गाजर का हलवा" ? " / 100 Gram" : "");
+
+      const controls = document.createElement("div");
+      controls.className = "quantity-control";
+
+      const minus = document.createElement("button");
+      minus.textContent = "−";
+      minus.onclick = () => changeQuantity(item.index, -1);
+
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "number";
+      qtyInput.min = "0";
+      qtyInput.value = quantities[item.index] || 0;
+      qtyInput.id = "qty-" + item.index;
+      qtyInput.addEventListener("change", function() {
+        let val = parseInt(this.value) || 0;
+        if (val < 0) val = 0;
+        quantities[item.index] = val;
+        this.value = val;
+        updateCart();
+      });
+      qtyInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") this.blur();
+      });
+
+      const plus = document.createElement("button");
+      plus.textContent = "+";
+      plus.onclick = (e) => {
+        changeQuantity(item.index, 1);
+        showToast(item.name);
+        burstEmoji(e, groupEmoji[item.group] || "✨");
+      };
+
+      controls.append(minus, qtyInput, plus);
+      info.append(badge, name, desc, price, controls);
+      card.appendChild(info);
+      grid.appendChild(card);
+    });
+    menu.appendChild(grid);
+  });
+}
+
+function changeQuantity(index, change) {
+  quantities[index] = Math.max(0, (quantities[index] || 0) + change);
+  const input = document.getElementById("qty-" + index);
+  if (input) input.value = quantities[index];
+  updateCart();
+}
+
+function showToast(name) {
+  const t = document.getElementById("toast");
+  t.textContent = "✅ " + name + " added!";
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
+}
+
+function burstEmoji(e, emoji) {
+  const el = document.createElement("div");
+  el.className = "emoji-float";
+  el.textContent = emoji;
+  el.style.left = (e.clientX - 12) + "px";
+  el.style.top = (e.clientY - 12) + "px";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
+}
+
+function updateCart() {
+  const cart = document.getElementById("cartItems");
+  const box = document.getElementById("snackBox");
+  const bar = document.getElementById("cartBar");
+  const barInfo = document.getElementById("cartBarInfo");
+  cart.innerHTML = "";
+  box.innerHTML = "";
+  let total = 0, hasItems = false, count = 0;
+
+  items.forEach((item, index) => {
+    const qty = quantities[index] || 0;
+    if (qty > 0) {
+      hasItems = true;
+      count += qty;
+      const amount = qty * item.price;
+      total += amount;
+
+      const line = document.createElement("p");
+      line.textContent = `${item.name} × ${qty} = ₹${amount}`;
+      cart.appendChild(line);
+
+      const chip = document.createElement("div");
+      chip.className = "box-item";
+      const em = document.createElement("span");
+      em.className = "emoji";
+      em.textContent = groupEmoji[item.group] || "🎁";
+      const nm = document.createElement("span");
+      nm.textContent = item.name;
+      const q = document.createElement("span");
+      q.className = "qty";
+      q.textContent = "× " + qty;
+      chip.append(em, nm, q);
+      box.appendChild(chip);
+    }
+  });
+
+  if (!hasItems) {
+    cart.textContent = "No items selected.";
+    const empty = document.createElement("div");
+    empty.className = "snack-empty";
+    empty.textContent = "Box abhi khali hai... items add karo! 🛒";
+    box.appendChild(empty);
+    box.classList.remove("has-items");
+    bar.classList.remove("show");
+  } else {
+    box.classList.add("has-items");
+    bar.classList.add("show");
+    barInfo.textContent = "🛒 " + count + " item(s) • ₹" + total;
+  }
+  document.getElementById("total").textContent = total;
+}
+
+function clearCart() {
+  for (let key in quantities) quantities[key] = 0;
+  renderMenu();
+  updateCart();
+}
+
+function getBoxQty() {
+  return Math.max(1, parseInt(document.getElementById("boxQty").value) || 1);
+}
+
+function getOrderMessage() {
+  const school = document.getElementById("school").value.trim();
+  const person = document.getElementById("person").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+  const address = document.getElementById("address").value.trim();
+  const boxes = getBoxQty();
+
+  let message = "THE WOCADO CANTEEN - NEW ORDER\n\n";
+  message += "School / Organisation: " + school + "\n";
+  message += "Name: " + person + "\n";
+  message += "Phone: " + phone + "\n";
+  message += "Number of Snack Boxes: " + boxes + "\n";
+  message += "Delivery Date: " + date + "\n";
+  message += "Delivery Time: " + time + "\n";
+  message += "Address: " + address + "\n\n";
+  message += "SNACK BOX CONTENTS (per box):\n";
+
+  let perBoxTotal = 0, hasItems = false;
+  items.forEach((item, index) => {
+    const qty = quantities[index] || 0;
+    if (qty > 0) {
+      hasItems = true;
+      const amount = qty * item.price;
+      perBoxTotal += amount;
+      message += item.name + " × " + qty + " = ₹" + amount + "\n";
+    }
+  });
+
+  if (!hasItems) {
+    alert("Please add at least one item to the box.");
+    return null;
+  }
+
+  message += "\nPer Box Total: ₹" + perBoxTotal;
+  message += "\nTotal Boxes: " + boxes;
+  message += "\nGrand Total: ₹" + (perBoxTotal * boxes);
+  message += "\nPacking charges will apply.";
+  message += "\n\nThank you for choosing The Wocado Canteen!";
+  return message;
+}
+
+function validateOrder() {
+  const fields = ["school", "person", "phone", "date", "time", "address"];
+  for (const id of fields) {
+    const field = document.getElementById(id);
+    if (!field.value.trim()) {
+      alert("Please fill all required customer details.");
+      field.focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+function sendWhatsApp() {
+  if (!validateOrder()) return;
+  const message = getOrderMessage();
+  if (!message) return;
+  window.open("https://wa.me/918541076876?text=" + encodeURIComponent(message), "_blank");
+}
+
+function sendEmail() {
+  if (!validateOrder()) return;
+  const message = getOrderMessage();
+  if (!message) return;
+  const subject = encodeURIComponent("New Order - The Wocado Canteen");
+  const body = encodeURIComponent(message);
+  window.location.href = "mailto:akthewocadocanteen@gmail.com?subject=" + subject + "&body=" + body;
+}
+
+document.getElementById("category").addEventListener("change", renderMenu);
+document.getElementById("foodType").addEventListener("change", renderMenu);
+document.getElementById("search").addEventListener("input", renderMenu);
+
+renderMenu();
+updateCart();
+</script>
+</body>
+</html>
